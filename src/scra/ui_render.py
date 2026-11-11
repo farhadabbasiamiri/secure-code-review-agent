@@ -24,82 +24,208 @@ TOOL_LABELS = {
 }
 
 CSS = """
+/* Plain, tool-like look: warm neutrals, hairline borders, one ink colour for actions,
+   colour reserved for severity. No gradients, glows or big rounded cards. */
 :root, .light {
-  --scra-ink: #1D2433; --scra-muted: #5B6478; --scra-line: #D9DEE7; --scra-soft: #F2F4F8;
-  --scra-accent: #2B59C3;
-  --sev-critical: #A3174A; --sev-high: #C2410C; --sev-medium: #A16207; --sev-low: #3F6212; --sev-info: #475569;
-  --scra-warn-bg: #FFF7E6; --scra-warn-line: #E8B04B; --scra-bad-bg: #FDECEF; --scra-ok: #2F7D4F;
+  --scra-ink: #17181C; --scra-muted: #66696F; --scra-faint: #9A9CA1; --scra-line: #E3E2DE;
+  --scra-soft: #F5F4F1; --scra-paper: #FFFFFF; --scra-page: #FBFAF8;
+  --scra-accent: #1F5A7A;
+  --sev-critical: #A31D45; --sev-high: #B8460F; --sev-medium: #96680A; --sev-low: #3E6A1F; --sev-info: #5E636B;
+  --scra-warn-bg: #FBF4E4; --scra-warn-line: #D9A441; --scra-bad-bg: #FBEDEF; --scra-ok: #2C7148;
   --scra-code-bg: #FFFFFF;
 }
 .dark {
-  --scra-ink: #E6E9F0; --scra-muted: #A3ABBD; --scra-line: #343B4C; --scra-soft: #1B2130;
-  --scra-accent: #7FA2F0;
-  --sev-critical: #F0749E; --sev-high: #F59262; --sev-medium: #E2B44F; --sev-low: #A3C76A; --sev-info: #A3ABBD;
-  --scra-warn-bg: #33290F; --scra-warn-line: #8A6A1F; --scra-bad-bg: #3A1820; --scra-ok: #6FCF97;
-  --scra-code-bg: #10151F;
+  --scra-ink: #E9E8E4; --scra-muted: #A4A6AB; --scra-faint: #74777D; --scra-line: #2E3034;
+  --scra-soft: #1C1D20; --scra-paper: #161719; --scra-page: #111214;
+  --scra-accent: #7DB3D1;
+  --sev-critical: #F07A98; --sev-high: #F19A6A; --sev-medium: #DDB458; --sev-low: #9CC77A; --sev-info: #A4A6AB;
+  --scra-warn-bg: #2C2513; --scra-warn-line: #8C6C25; --scra-bad-bg: #351A21; --scra-ok: #74C996;
+  --scra-code-bg: #0E0F11;
 }
-.scra { color: var(--scra-ink); font-size: 15px; line-height: 1.5; }
+
+/* ---- page frame and Gradio chrome ---- */
+/* Same width on every tab: the container would otherwise shrink to its content (Monitoring),
+   and the scrollbar coming and going would shift the page sideways. */
+html { scrollbar-gutter: stable; overflow-y: scroll; }
+.gradio-container { width: 100% !important; max-width: 1280px !important; margin: 0 auto !important; }
+.gradio-container > .main, .gradio-container .wrap.contain, .gradio-container .contain { width: 100%; }
+.gradio-container .tab-wrapper { margin-bottom: 14px; }
+.gradio-container .tabitem { min-height: 560px; }
+
+/* Dropdowns: long values end in "..." instead of running under the arrow. */
+.gradio-container .secondary-wrap input { text-overflow: ellipsis; padding-right: 26px !important; }
+
+/* Markdown tables (How it works) in the same hairline style as the rest. */
+.gradio-container .prose table { border-collapse: collapse; border: 1px solid var(--scra-line) !important;
+  border-radius: 6px; font-size: 14px; }
+.gradio-container .prose th, .gradio-container .prose td { border: none !important;
+  border-bottom: 1px solid var(--scra-line) !important; padding: 8px 14px !important; text-align: left; }
+.gradio-container .prose tr:last-child td { border-bottom: none !important; }
+.gradio-container .prose thead th { background: var(--scra-soft); font-weight: 500; color: var(--scra-muted); }
+.gradio-container .prose tr { border: none !important; }
+.gradio-container button[role="tab"] { font-weight: 500; color: var(--scra-muted); padding: 10px 2px;
+  margin-right: 22px; border-radius: 0; font-size: 14px; }
+.gradio-container button[role="tab"][aria-selected="true"] { color: var(--scra-ink); }
+footer { opacity: .6; }
+
+/* ---- shared ---- */
+.scra { color: var(--scra-ink); font-size: 14.5px; line-height: 1.55; font-variant-numeric: tabular-nums; }
 .scra code, .scra pre { font-family: var(--font-mono); }
-.scra-head h1 { font-size: 26px; font-weight: 600; margin: 0 0 2px; letter-spacing: -0.01em; }
-.scra-head p { margin: 0; color: var(--scra-muted); max-width: 72ch; }
-.scra-verdict { font-size: 20px; font-weight: 600; margin: 0 0 6px; }
-.scra-meta { color: var(--scra-muted); margin: 0 0 12px; }
-.scra-counts { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 14px; padding: 0; list-style: none; }
+.scra a { color: var(--scra-accent); text-underline-offset: 2px; }
+
+/* ---- top bar ---- */
+.scra-top { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap;
+  padding: 4px 0 14px; border-bottom: 1px solid var(--scra-line); }
+.scra-brand { display: flex; align-items: center; gap: 12px; }
+.scra-mark { width: 28px; height: 28px; border-radius: 5px; background: var(--scra-ink); color: var(--scra-paper);
+  display: grid; place-items: center; font: 600 13px/1 var(--font-mono); letter-spacing: -0.04em; flex: none; }
+.scra-brand h1 { font-size: 17px; font-weight: 600; margin: 0; letter-spacing: -0.01em; line-height: 1.2; }
+.scra-brand p { margin: 1px 0 0; color: var(--scra-muted); font-size: 13px; }
+.scra-status { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.scra-chip { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--scra-line);
+  background: var(--scra-paper); border-radius: 4px; padding: 3px 9px; font-size: 12.5px; color: var(--scra-muted); }
+.scra-chip b { color: var(--scra-ink); font-weight: 500; }
+.scra-chip .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--scra-ok); }
+.scra-chip.warn { border-color: var(--scra-warn-line); background: var(--scra-warn-bg); color: var(--scra-ink); }
+.scra-theme { cursor: pointer; font: inherit; font-size: 12.5px; color: var(--scra-ink); }
+.scra-theme:hover { background: var(--scra-soft); }
+.scra-theme:focus-visible { outline: 2px solid var(--scra-accent); outline-offset: 2px; }
+/* One rule per selector: Gradio rewrites custom CSS and mangles grouped .dark selectors. */
+.scra-theme .to-dark { display: inline-flex; align-items: center; gap: 6px; }
+.scra-theme .to-light { display: none; align-items: center; gap: 6px; }
+.dark .scra-theme .to-dark { display: none; }
+.dark .scra-theme .to-light { display: inline-flex; }
+.scra-intro { color: var(--scra-muted); font-size: 13.5px; margin: 10px 0 0; max-width: 90ch; }
+
+/* ---- result summary ---- */
+.scra-eyebrow { font: 500 11.5px/1 var(--font-mono); text-transform: uppercase; letter-spacing: .06em;
+  color: var(--scra-faint); margin: 2px 0 8px; }
+.scra-verdict { font-size: 21px; font-weight: 600; margin: 0 0 4px; letter-spacing: -0.015em; }
+.scra-meta { color: var(--scra-muted); margin: 0 0 14px; font-size: 13.5px; }
+.scra-bar { display: flex; height: 6px; border-radius: 3px; overflow: hidden; background: var(--scra-soft);
+  margin: 0 0 8px; gap: 2px; }
+.scra-bar span { background: var(--c); }
+.scra-counts { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 16px; padding: 0; list-style: none;
+  font-size: 13px; color: var(--scra-muted); }
 .scra-counts li { display: flex; align-items: center; gap: 6px; }
-.scra-counts li::before { content: ""; width: 10px; height: 10px; border-radius: 2px; background: var(--c); }
-.scra-counts li.zero { color: var(--scra-muted); }
-.scra-counts li.zero::before { opacity: .35; }
-.scra-note { border-left: 3px solid var(--scra-warn-line); background: var(--scra-warn-bg);
-  padding: 8px 12px; margin: 0 0 8px; border-radius: 0 4px 4px 0; }
-.scra-note.bad { border-left-color: var(--sev-critical); background: var(--scra-bad-bg); }
-.scra-f { border-left: 4px solid var(--c); background: var(--scra-soft); margin: 0 0 10px;
-  border-radius: 0 6px 6px 0; }
-.scra-f > summary { cursor: pointer; list-style: none; padding: 10px 14px; display: grid;
-  grid-template-columns: auto 1fr auto; gap: 4px 12px; align-items: baseline; }
+.scra-counts li b { color: var(--scra-ink); font-weight: 600; }
+.scra-counts li::before { content: ""; width: 8px; height: 8px; border-radius: 1px; background: var(--c); }
+.scra-counts li.zero::before { opacity: .3; }
+.scra-counts li.zero b { color: var(--scra-faint); font-weight: 500; }
+.scra-note { border: 1px solid var(--scra-warn-line); background: var(--scra-warn-bg); font-size: 13.5px;
+  padding: 8px 12px; margin: 0 0 8px; border-radius: 4px; }
+.scra-note.bad { border-color: var(--sev-critical); background: var(--scra-bad-bg); }
+.scra-busy { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 500; margin: 4px 0; }
+.scra-busy::before { content: ""; width: 12px; height: 12px; border-radius: 50%; flex: none;
+  border: 2px solid var(--scra-line); border-top-color: var(--scra-ink); animation: scra-spin .8s linear infinite; }
+@keyframes scra-spin { to { transform: rotate(360deg); } }
+
+/* ---- findings ---- */
+.scra-list { border: 1px solid var(--scra-line); border-radius: 6px; background: var(--scra-paper); overflow: hidden; }
+.scra-f { border-top: 1px solid var(--scra-line); }
+.scra-f:first-child { border-top: none; }
+.scra-f > summary { cursor: pointer; list-style: none; padding: 11px 14px; display: grid;
+  grid-template-columns: 5.6em 1fr auto; gap: 4px 12px; align-items: baseline; }
+.scra-f > summary:hover { background: var(--scra-soft); }
+.scra-f[open] > summary { background: var(--scra-soft); }
 .scra-f > summary::-webkit-details-marker { display: none; }
-.scra-f > summary:focus-visible { outline: 2px solid var(--scra-accent); outline-offset: 2px; }
-.scra-sev { color: var(--c); font-weight: 600; font-size: 13px; }
-.scra-title { font-weight: 600; }
-.scra-loc { color: var(--scra-muted); font-family: var(--font-mono); font-size: 13px; white-space: nowrap; }
-.scra-body { padding: 0 14px 12px; }
-.scra-gutter { display: grid; grid-template-columns: 3.5em 1fr; border: 1px solid var(--scra-line);
-  border-radius: 4px; overflow-x: auto; font-family: var(--font-mono); font-size: 13px; margin: 0 0 10px;
+.scra-f > summary:focus-visible { outline: 2px solid var(--scra-accent); outline-offset: -2px; }
+.scra-sev { color: var(--c); font: 600 11.5px/1.6 var(--font-mono); text-transform: uppercase; letter-spacing: .04em;
+  display: inline-flex; align-items: center; gap: 6px; }
+.scra-sev::before { content: ""; width: 7px; height: 7px; border-radius: 1px; background: var(--c); }
+.scra-title { font-weight: 500; }
+.scra-num { color: var(--scra-faint); font-family: var(--font-mono); font-size: 12.5px; margin-right: 6px; }
+.scra-loc { color: var(--scra-muted); font-family: var(--font-mono); font-size: 12.5px; white-space: nowrap; }
+.scra-body { padding: 4px 14px 14px calc(5.6em + 26px); background: var(--scra-soft); }
+.scra-gutter { display: grid; grid-template-columns: 3.2em 1fr; border: 1px solid var(--scra-line);
+  border-radius: 4px; overflow-x: auto; font-family: var(--font-mono); font-size: 12.5px; margin: 0 0 12px;
   background: var(--scra-code-bg); }
-.scra-gutter .ln { text-align: right; padding: 6px 8px; color: var(--scra-muted);
+.scra-gutter .ln { text-align: right; padding: 7px 8px; color: var(--scra-faint);
   border-right: 2px solid var(--c); user-select: none; }
-.scra-gutter code { padding: 6px 10px; white-space: pre; background: none; }
-.scra-body dl { margin: 0; display: grid; grid-template-columns: 4.5em 1fr; gap: 6px 10px; }
-.scra-body dt { color: var(--scra-muted); }
+.scra-gutter code { padding: 7px 10px; white-space: pre; background: none; }
+.scra-body dl { margin: 0; display: grid; grid-template-columns: 5em 1fr; gap: 7px 12px; }
+.scra-body dt { color: var(--scra-faint); font: 500 11.5px/1.9 var(--font-mono); text-transform: uppercase;
+  letter-spacing: .05em; }
 .scra-body dd { margin: 0; max-width: 78ch; }
-.scra-prov { color: var(--scra-muted); font-size: 13px; margin: 10px 0 0; }
-.scra-decision { font-size: 13px; font-weight: 600; }
+.scra-prov { color: var(--scra-muted); font-size: 12.5px; margin: 12px 0 0; padding-top: 10px;
+  border-top: 1px dashed var(--scra-line); }
+.scra-decision { font: 600 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: .04em;
+  border: 1px solid currentColor; border-radius: 3px; padding: 2px 5px; margin-left: 8px; vertical-align: 2px; }
 .scra-decision.approved { color: var(--scra-ok); }
-.scra-decision.rejected { color: var(--scra-muted); text-decoration: line-through; }
-.scra .scra-trace { width: 100%; border-collapse: collapse; font-size: 14px; border: none !important; margin: 0; }
-.scra .scra-trace td, .scra .scra-trace th { text-align: left; padding: 6px 8px; border: none !important;
+.scra-decision.rejected { color: var(--scra-faint); }
+.scra-f.is-rejected .scra-title { color: var(--scra-faint); text-decoration: line-through; }
+
+/* ---- tables (agent steps, monitoring) ---- */
+.scra .scra-trace { width: 100%; border-collapse: collapse; font-size: 13.5px; border: none !important; margin: 0; }
+.scra .scra-trace td, .scra .scra-trace th { text-align: left; padding: 7px 8px; border: none !important;
   border-bottom: 1px solid var(--scra-line) !important; vertical-align: top; background: none; }
-.scra-trace .arg { color: var(--scra-muted); font-family: var(--font-mono); font-size: 13px; white-space: nowrap; }
-.scra-trace th { color: var(--scra-muted); font-weight: 500; }
-.scra-trace .n { color: var(--scra-muted); width: 2em; }
-.scra-trace .ms { white-space: nowrap; text-align: right; color: var(--scra-muted); }
+.scra .scra-trace tr, .scra .scra-trace thead, .scra .scra-trace tbody { border: none !important; }
+.scra .scra-trace tr:last-child td { border-bottom: none !important; }
+.scra-trace .arg { color: var(--scra-muted); font-family: var(--font-mono); font-size: 12px; white-space: nowrap; }
+.scra-trace th { color: var(--scra-faint); font: 500 11.5px/1.4 var(--font-mono); text-transform: uppercase;
+  letter-spacing: .05em; }
+.scra-trace .n { color: var(--scra-faint); width: 2em; font-family: var(--font-mono); font-size: 12px; }
+.scra-trace .ms { white-space: nowrap; text-align: right; color: var(--scra-muted); font-family: var(--font-mono);
+  font-size: 12px; }
 .scra-trace .err { color: var(--sev-critical); }
 .scra-trace .llm td { color: var(--scra-muted); }
-.scra-empty { color: var(--scra-muted); padding: 24px 0; max-width: 60ch; }
-.scra-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 0 0 16px; }
-.scra-tile { background: var(--scra-soft); border-radius: 6px; padding: 10px 14px; }
-.scra-tile b { display: block; font-size: 22px; font-weight: 600; }
-.scra-tile span { color: var(--scra-muted); font-size: 13px; }
-.scra-steps { list-style: none; padding: 0; margin: 0; }
-.scra-steps li { padding: 4px 0 4px 24px; position: relative; }
+.scra h3 { font-size: 14px; font-weight: 600; margin: 22px 0 6px; }
+
+/* ---- empty states, tiles, check lists ---- */
+.scra-empty { color: var(--scra-muted); padding: 28px 20px; border: 1px dashed var(--scra-line); border-radius: 6px;
+  font-size: 13.5px; }
+.scra-empty b { color: var(--scra-ink); font-weight: 500; }
+.scra-tiles { display: grid; grid-template-columns: repeat(6, 1fr); margin: 0 0 8px;
+  border: 1px solid var(--scra-line); border-radius: 6px; overflow: hidden; background: var(--scra-paper); }
+.scra-tile { padding: 12px 14px; border-left: 1px solid var(--scra-line); }
+.scra-tile:first-child { border-left: none; }
+@media (max-width: 900px) {
+  .scra-tiles { grid-template-columns: repeat(3, 1fr); }
+  .scra-tile:nth-child(3n+1) { border-left: none; }
+  .scra-tile:nth-child(n+4) { border-top: 1px solid var(--scra-line); }
+}
+.scra-tile b { display: block; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
+.scra-tile span { color: var(--scra-muted); font-size: 12.5px; }
+.scra-steps { list-style: none; padding: 0; margin: 0; font-size: 13.5px; }
+.scra-steps li { padding: 4px 0 4px 22px; position: relative; }
 .scra-steps li::before { position: absolute; left: 0; font-weight: 700; }
 .scra-steps li.ok::before { content: "\\2713"; color: var(--scra-ok); }
 .scra-steps li.fail::before { content: "\\2717"; color: var(--sev-critical); }
+
 @media (max-width: 640px) {
-  .scra-f > summary { grid-template-columns: auto 1fr; }
-  .scra-loc { grid-column: 1 / -1; }
-  .scra-body dl { grid-template-columns: 1fr; }
+  .scra-f > summary { grid-template-columns: 1fr; }
+  .scra-body { padding-left: 14px; }
+  .scra-body dl { grid-template-columns: 1fr; gap: 2px; }
+  .scra-body dd { margin-bottom: 6px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+"""
+
+
+_ICON = ('<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" '
+         'stroke-linecap="round" aria-hidden="true">{}</svg>')
+_MOON = _ICON.format('<path d="M13.5 9.5A6 6 0 0 1 6.5 2.5a6 6 0 1 0 7 7z"/>')
+_SUN = _ICON.format('<circle cx="8" cy="8" r="3"/><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3 3l1 1M12 12l1 1'
+                    'M3 13l1-1M12 4l1-1"/>')
+
+# Light/dark switch. Gradio marks dark mode with a "dark" class on <body>; this flips it and
+# remembers the choice in localStorage (a per-browser convenience only). ?__theme=... still wins.
+THEME_JS = """
+<script>
+(function () {
+  var KEY = "scra-theme";
+  function saved() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+  function apply(t) { if (t === "dark" || t === "light") document.body.classList.toggle("dark", t === "dark"); }
+  function init() { apply(new URLSearchParams(location.search).get("__theme") || saved()); }
+  window.addEventListener("load", function () { init(); setTimeout(init, 300); setTimeout(init, 1500); });
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest || !e.target.closest(".scra-theme")) return;
+    var next = document.body.classList.contains("dark") ? "light" : "dark";
+    apply(next);
+    try { localStorage.setItem(KEY, next); } catch (err) {}
+  });
+})();
+</script>
 """
 
 
@@ -108,21 +234,29 @@ def _sev_var(sev: str) -> str:
 
 
 def header_html(provider_label: str, hosted: bool) -> str:
-    where = " Public demo: don't upload code you can't share." if hosted else ""
-    return (f'<div class="scra scra-head"><h1>Secure Code Review Agent</h1>'
-            f"<p>Upload a small JavaScript file, a diff, or a package.json. The agent runs Semgrep and an "
-            f"advisory check, looks up OWASP/CWE guidance, and explains what to fix. "
-            f"Model: <b>{escape(provider_label)}</b>. Defensive use only.{where}</p></div>")
+    public = ('<span class="scra-chip warn">Public demo: don\'t upload code you can\'t share</span>'
+              if hosted else "")
+    return ('<div class="scra"><div class="scra-top">'
+            '<div class="scra-brand"><span class="scra-mark" aria-hidden="true">&lt;/&gt;</span>'
+            "<div><h1>Secure Code Review Agent</h1><p>JavaScript files, diffs and package.json</p></div></div>"
+            f'<div class="scra-status">{public}'
+            f'<span class="scra-chip"><span class="dot"></span>Model <b>{escape(provider_label)}</b></span>'
+            '<span class="scra-chip">Defensive use only</span>'
+            '<button type="button" class="scra-chip scra-theme" title="Switch between light and dark mode">'
+            f'<span class="to-dark">{_MOON} Dark</span><span class="to-light">{_SUN} Light</span></button>'
+            "</div></div>"
+            '<p class="scra-intro">Semgrep and an advisory check find the issues, OWASP/CWE guidance is looked up '
+            "for each one, and the model explains what to fix. It can't add findings or hide them.</p></div>")
 
 
 def empty_results_html() -> str:
-    return ('<div class="scra scra-empty">Pick a sample or upload a file, then select <b>Review</b>. '
+    return ('<div class="scra scra-empty">Pick a sample or upload a file, then select <b>Review</b>.<br>'
             "Findings appear here with the line that triggered them, why it matters, and how to fix it.</div>")
 
 
 def summary_html_message(text: str, busy: bool = False, bad: bool = False) -> str:
     cls = " bad" if bad else ""
-    body = f'<p class="scra-verdict">{escape(text)}</p>' if busy else f'<div class="scra-note{cls}">{escape(text)}</div>'
+    body = f'<p class="scra-busy">{escape(text)}</p>' if busy else f'<div class="scra-note{cls}">{escape(text)}</div>'
     return f'<div class="scra" aria-live="polite">{body}</div>'
 
 
@@ -169,8 +303,9 @@ def summary_html(result: ReviewResult) -> str:
     counts = {s: 0 for s in SEVERITIES}
     for f in result.findings:
         counts[f.severity.value] += 1
-    strip = "".join(f'<li class="{"zero" if not c else ""}" style="{_sev_var(s)}">{c} {s.capitalize()}</li>'
+    strip = "".join(f'<li class="{"zero" if not c else ""}" style="{_sev_var(s)}"><b>{c}</b> {s.capitalize()}</li>'
                     for s, c in counts.items() if s != "info" or c)
+    bar = "".join(f'<span style="{_sev_var(s)}; flex: {c}"></span>' for s, c in counts.items() if c)
     notes = ""
     for e in result.errors:
         bad = "incomplete" in e or result.input_kind == "invalid"
@@ -178,8 +313,13 @@ def summary_html(result: ReviewResult) -> str:
     if not n and result.input_kind != "invalid" and not any("incomplete" in e for e in result.errors):
         notes += ('<div class="scra-note">The rules cover six classes of issue. A clean result means none of '
                   "those patterns matched, not that the code is proven safe.</div>")
-    return (f'<div class="scra"><p class="scra-verdict">{escape(verdict)}</p><p class="scra-meta">{meta}</p>'
-            + (f'<ul class="scra-counts">{strip}</ul>' if result.input_kind != "invalid" else "") + notes + "</div>")
+    head = (f'<div class="scra"><p class="scra-eyebrow">Review result</p>'
+            f'<p class="scra-verdict">{escape(verdict)}</p><p class="scra-meta">{meta}</p>')
+    sev = ""
+    if result.input_kind != "invalid":
+        sev = ((f'<div class="scra-bar" aria-hidden="true">{bar}</div>' if n else "")
+               + f'<ul class="scra-counts">{strip}</ul>')
+    return head + sev + notes + "</div>"
 
 
 def findings_html(result: ReviewResult, decisions: dict[int, str] | None = None) -> str:
@@ -193,9 +333,9 @@ def findings_html(result: ReviewResult, decisions: dict[int, str] | None = None)
         badge = {"approved": "Approved", "rejected": "Rejected as false positive"}.get(d, "")
         line = "&nbsp;" if f.evidence.line is None else str(f.evidence.line)
         rows.append(
-            f'<details class="scra-f" style="{_sev_var(sev)}"{" open" if i == 0 else ""}>'
+            f'<details class="scra-f is-{d}" style="{_sev_var(sev)}"{" open" if i == 0 else ""}>'
             f'<summary><span class="scra-sev">{sev.capitalize()}</span>'
-            f'<span class="scra-title">{i + 1}. {escape(f.finding)}'
+            f'<span><span class="scra-num">{i + 1:02d}</span><span class="scra-title">{escape(f.finding)}</span>'
             + (f' <span class="scra-decision {d}">{badge}</span>' if badge else "")
             + f'</span><span class="scra-loc">{escape(_location(f))}</span></summary>'
             f'<div class="scra-body"><div class="scra-gutter"><span class="ln">{line}</span>'
@@ -204,7 +344,7 @@ def findings_html(result: ReviewResult, decisions: dict[int, str] | None = None)
             f"<dt>Why</dt><dd>{escape(f.explanation)}</dd><dt>Fix</dt><dd>{escape(f.fix)}</dd>"
             + (f"<dt>Sources</dt><dd>{_sources(f)}</dd>" if f.sources else "")
             + f'</dl><p class="scra-prov">{_provenance(f)}</p></div></details>')
-    return '<div class="scra">' + "".join(rows) + "</div>"
+    return '<div class="scra"><div class="scra-list">' + "".join(rows) + "</div></div>"
 
 
 def _args(call: ToolCall) -> str:
