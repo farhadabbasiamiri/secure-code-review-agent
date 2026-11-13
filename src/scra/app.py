@@ -45,7 +45,13 @@ def _labels() -> dict[str, dict]:
     return out
 
 
+SHORT_CLASS = {"xss": "XSS", "injection": "injection", "insecure_cookie": "cookie",
+               "missing_input_validation": "validation", "hardcoded_secret": "secret",
+               "vulnerable_dependency": "dependency"}
+
+
 def sample_choices() -> list[tuple[str, str]]:
+    """Dropdown entries like 'mixed_vuln.js  ·  XSS, injection, secret' (short enough to fit the box)."""
     labels, choices = _labels(), []
     for group, folder in SAMPLE_DIRS:
         if not folder.is_dir():
@@ -57,9 +63,10 @@ def sample_choices() -> list[tuple[str, str]]:
             if "note" in spec:
                 desc = spec["note"]
             else:
-                classes = sorted({ui.CLASS_LABELS[f["class"]].lower() for f in spec.get("findings", [])})
-                desc = ", ".join(classes) if classes else "no issues expected"
-            choices.append((f"{group}: {p.name} ({desc})", str(p.relative_to(DATA)).replace("\\", "/")))
+                classes = list(dict.fromkeys(SHORT_CLASS[f["class"]] for f in spec.get("findings", [])))
+                desc = ", ".join(classes) if classes else "clean"
+            tag = "" if group == "Sample" else f"{group.lower()}  ·  "
+            choices.append((f"{tag}{p.name}  ·  {desc}", str(p.relative_to(DATA)).replace("\\", "/")))
     return choices
 
 
@@ -249,7 +256,8 @@ def on_preset(preset: str):
             gr.update(choices=[p["model"]] if p["model"] else [], value=p["model"] or None, visible=not is_mock),
             gr.update(visible=p["needs_key"] or preset == "custom", placeholder=key_hint or "Not needed for this server",
                       value=""),
-            ui.PRESET_HELP[preset], "", ui.header_html(provider_label(preset, p["model"]), hosted()))
+            ui.PRESET_HELP[preset], "", ui.header_html(provider_label(preset, p["model"]), hosted()),
+            gr.update(visible=not is_mock))
 
 
 def fetch_models(preset, base_url, model, api_key, timeout):
@@ -283,16 +291,58 @@ def refresh_monitoring():
 
 
 # ------------------------------------------------------------------- build
-THEME_COLOR = gr.themes.Color(c50="#EEF3FC", c100="#DCE6F9", c200="#B9CCF2", c300="#8FADE8", c400="#5F86DA",
-                              c500="#2B59C3", c600="#234AA6", c700="#1D3D88", c800="#18326E", c900="#142A5A",
-                              c950="#0C1A3A", name="review")
+THEME_COLOR = gr.themes.Color(c50="#EDF4F8", c100="#D6E6EF", c200="#ADCCDE", c300="#7FADC8", c400="#4D8BB0",
+                              c500="#1F5A7A", c600="#1A4D69", c700="#163F57", c800="#123345", c900="#0E2836",
+                              c950="#081822", name="review")
+NEUTRAL = gr.themes.Color(c50="#FBFAF8", c100="#F5F4F1", c200="#E3E2DE", c300="#CFCDC8", c400="#9A9CA1",
+                          c500="#66696F", c600="#4A4D52", c700="#2E3034", c800="#1C1D20", c900="#161719",
+                          c950="#111214", name="paper")
 
 
 def theme() -> gr.themes.Base:
+    """Quiet, tool-like theme: warm paper neutrals, hairline borders, dark ink buttons, no shadows."""
     return gr.themes.Base(
-        primary_hue=THEME_COLOR, neutral_hue=gr.themes.colors.slate, radius_size=gr.themes.sizes.radius_sm,
+        primary_hue=THEME_COLOR, neutral_hue=NEUTRAL, radius_size=gr.themes.sizes.radius_sm,
+        spacing_size=gr.themes.sizes.spacing_md, text_size=gr.themes.sizes.text_md,
         font=[gr.themes.GoogleFont("IBM Plex Sans"), "system-ui", "sans-serif"],
         font_mono=[gr.themes.GoogleFont("IBM Plex Mono"), "ui-monospace", "Consolas", "monospace"],
+    ).set(
+        body_background_fill="#FBFAF8", body_background_fill_dark="#111214",
+        body_text_color="#17181C", body_text_color_dark="#E9E8E4",
+        background_fill_primary="#FFFFFF", background_fill_primary_dark="#161719",
+        background_fill_secondary="#F5F4F1", background_fill_secondary_dark="#1C1D20",
+        block_background_fill="#FFFFFF", block_background_fill_dark="#161719",
+        block_border_color="#E3E2DE", block_border_color_dark="#2E3034", block_border_width="1px",
+        block_shadow="none", block_shadow_dark="none",
+        block_label_background_fill="transparent", block_label_background_fill_dark="transparent",
+        block_label_border_width="0px", block_label_text_color="#66696F", block_label_text_color_dark="#A4A6AB",
+        block_label_text_weight="500", block_title_text_weight="500",
+        block_title_text_color="#17181C", block_title_text_color_dark="#E9E8E4",
+        block_info_text_color="#9A9CA1", block_info_text_color_dark="#74777D",
+        input_background_fill="#FFFFFF", input_background_fill_dark="#0E0F11",
+        input_border_color="#E3E2DE", input_border_color_dark="#2E3034", input_border_width="1px",
+        input_border_color_focus="#1F5A7A", input_border_color_focus_dark="#7DB3D1",
+        input_shadow="none", input_shadow_dark="none", input_shadow_focus="0 0 0 3px rgba(31,90,122,.12)",
+        button_primary_background_fill="#17181C", button_primary_background_fill_dark="#E9E8E4",
+        button_primary_background_fill_hover="#2E3034", button_primary_background_fill_hover_dark="#FFFFFF",
+        button_primary_text_color="#FFFFFF", button_primary_text_color_dark="#111214",
+        button_primary_border_color="#17181C", button_primary_border_color_dark="#E9E8E4",
+        button_secondary_background_fill="#FFFFFF", button_secondary_background_fill_dark="#1C1D20",
+        button_secondary_background_fill_hover="#F5F4F1", button_secondary_background_fill_hover_dark="#2E3034",
+        button_secondary_border_color="#CFCDC8", button_secondary_border_color_dark="#2E3034",
+        button_secondary_text_color="#17181C", button_secondary_text_color_dark="#E9E8E4",
+        button_primary_shadow="none", button_primary_shadow_hover="none", button_primary_shadow_active="none",
+        button_secondary_shadow="none", button_secondary_shadow_hover="none", button_secondary_shadow_active="none",
+        button_large_text_weight="500", button_medium_text_weight="500",
+        checkbox_background_color_selected="#17181C", checkbox_background_color_selected_dark="#E9E8E4",
+        checkbox_border_color_selected="#17181C", checkbox_border_color_selected_dark="#E9E8E4",
+        checkbox_label_background_fill="#FFFFFF", checkbox_label_background_fill_dark="#161719",
+        checkbox_label_background_fill_selected="#F5F4F1", checkbox_label_background_fill_selected_dark="#1C1D20",
+        checkbox_label_shadow="none",
+        link_text_color="#1F5A7A", link_text_color_dark="#7DB3D1",
+        color_accent_soft="#EDF4F8", color_accent_soft_dark="#0E2836",
+        border_color_primary="#E3E2DE", border_color_primary_dark="#2E3034",
+        shadow_drop="none", shadow_drop_lg="none", shadow_spread="0px",
     )
 
 
@@ -366,7 +416,7 @@ def build() -> gr.Blocks:
                                                 value=p0["model"] or None, label="Model",
                                                 allow_custom_value=True, scale=3,
                                                 visible=p0["kind"] != "mock")
-                            fetch_btn = gr.Button("Fetch models", scale=1)
+                            fetch_btn = gr.Button("Fetch models", scale=1, visible=p0["kind"] != "mock")
                         api_key = gr.Textbox("", label="API key", type="password",
                                              visible=p0["needs_key"],
                                              info="Kept in memory for this browser session only. Never logged or saved.")
@@ -408,7 +458,7 @@ def build() -> gr.Blocks:
                      [findings, approve, reject, decision_status, patch_pick])
         pr_btn.click(make_pr_comments, session, [pr_md, pr_files])
         patch_btn.click(make_patch, [session, patch_pick, *llm_inputs], patch_md)
-        preset.change(on_preset, preset, [base_url, model, api_key, preset_help, test_out, header])
+        preset.change(on_preset, preset, [base_url, model, api_key, preset_help, test_out, header, fetch_btn])
         model.change(lambda p, m: ui.header_html(provider_label(p, m), hosted()), [preset, model], header)
         fetch_btn.click(fetch_models, llm_inputs, [model, test_out])
         test_btn.click(test_connection, llm_inputs, test_out)
@@ -421,7 +471,7 @@ def main() -> None:
     load_dotenv()
     host, port = server_address()
     build().queue(default_concurrency_limit=4).launch(server_name=host, server_port=port, theme=theme(),
-                                                       css=ui.CSS, show_error=True)
+                                                       css=ui.CSS, head=ui.THEME_JS, show_error=True)
 
 
 if __name__ == "__main__":
