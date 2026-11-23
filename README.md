@@ -38,7 +38,7 @@ python -m venv .venv
 The second install registers the `scra` package itself, which `python -m scra.app` and
 `python -m scra.cli` need. `requirements.txt` only installs the dependencies.
 
-Open <http://127.0.0.1:7860>, keep **Sample: mixed_vuln.js**, select **Review**.
+Open <http://127.0.0.1:7860>, keep the **mixed_vuln.js** sample, select **Review**.
 
 macOS / Linux: `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt && .venv/bin/pip install -e . --no-deps && .venv/bin/python app.py`.
 Docker: `docker compose up --build`. Details: [`docs/DEPLOY.md`](docs/DEPLOY.md).
@@ -79,6 +79,10 @@ Architecture: [`docs/02-architecture.md`](docs/02-architecture.md).
 | **LLM settings** | Choose a provider, fetch its models, test the connection (server, model, tool calling), set time limits |
 | **Monitoring** | Review count, latency, tool failures, findings by class, reviewer decisions, recent runs |
 | **How it works** | Pipeline, where each part of a finding comes from, safety boundaries |
+
+**Light and dark mode.** The **Dark / Light** button at the top right switches the whole page. The
+first visit follows your system setting, and the browser remembers your choice after that. To open
+the app in a given mode, add `?__theme=dark` or `?__theme=light` to the URL.
 
 ## Command line
 
