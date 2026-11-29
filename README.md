@@ -10,6 +10,18 @@ Defensive use only. See [`docs/03-safety-boundaries.md`](docs/03-safety-boundari
 
 ![Review screen](docs/screenshots/review.png)
 
+## Authors
+
+**Group 9B**: Secure Code Review Agent for Web Apps and JavaScript
+
+- Om Hirapara
+- Punit Patel
+- Zalak Patel
+- Patricia Kirabo Nakalembe
+- Felix Ozoya Musa
+
+**Supervisor:** Dr. Farhad Abbasi Amiri
+
 ## Before you start
 
 | Need | Required? | How to get it |
@@ -113,6 +125,7 @@ Settings come from environment variables or a `.env` file (copy [`.env.example`]
 | End-to-end demo cases | 10 / 10 |
 | Safety checks | 7 / 7 |
 | Explanation rubric (automated checks) | 100 % of findings pass |
+| Real model (`qwen2.5:7b` on a local 8 GB GPU) | Detection unchanged; 58 % of explanations by the model; rubric 88 %; demo 9 / 10; median 10.8 s per review |
 
 Full results, caveats, and what's still missing: [`eval/EVALUATION.md`](eval/EVALUATION.md).
 

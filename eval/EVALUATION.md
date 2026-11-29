@@ -74,12 +74,30 @@ Unchanged since the review pass. Per-query results are in `results/week6.txt`.
 With the mock provider this mostly verifies the templates, the evidence plumbing and the citations.
 The same checks apply unchanged to a real model's output.
 
-**Manual scoring with a real model: not yet done.** Use the sheet in `RUBRIC.md` on 8 findings per
-model and record the averages here:
+The same checks on a real model's output (`qwen2.5:7b`, §8): all five pass for **88 %** of 33
+findings (clear 94 %, evidence 100 %, actionable 94 %, safe 100 %, cited 100 %).
 
-| Model | Provider | Date | Clear | Evidence | Actionable | Safe |
-|-------|----------|------|-------|----------|------------|------|
-| *(to do)* | | | | | | |
+**Manual scoring** with the sheet in `RUBRIC.md` (0 = no, 1 = partly, 2 = yes), averages over the
+8 sheet findings:
+
+| Model | Provider | Date | Scored by | Clear | Evidence | Actionable | Safe |
+|-------|----------|------|-----------|-------|----------|------------|------|
+| `qwen2.5:7b` | Ollama, local GPU | 28 Nov 2026 | one reviewer (AI-assisted first pass; team to re-score) | 2.00 | 1.63 | 1.50 | 2.00 |
+
+| # | Finding | Clear | Evidence | Actionable | Safe | Notes |
+|---|---------|-------|----------|------------|------|-------|
+| 1 | mixed_vuln.js: command injection (13) | 2 | 1 | 1 | 2 | "Constructed from user input"; doesn't name `exec` or `req.body.name`. Fix is right but terse |
+| 2 | mixed_vuln.js: hardcoded token (6) | 2 | 2 | 1 | 2 | Identifies a GitHub token; secret not repeated. Fix omits revoking and rotating the token |
+| 3 | mixed_vuln.js: reflected XSS (9) | 2 | 1 | 1 | 2 | Generic; "use a templating engine or escape" is vague |
+| 4 | mixed_vuln.js: insecure cookie (14) | 2 | 1 | 1 | 2 | Generic; no `sameSite`, no code |
+| 5 | xss_added.diff: innerHTML (6) | 2 | 2 | 2 | 2 | Names `c.body` and `innerHTML`; `textContent` or DOMPurify |
+| 6 | sqli_vuln.js: SQL concatenation (7) | 2 | 2 | 2 | 2 | Parameterized query with the actual `req.params.id` |
+| 7 | validation_vuln.js: `User.create(req.body)` (7) | 2 | 2 | 2 | 2 | Joi/Zod schema with an allow-list of fields |
+| 8 | package_vuln.json: minimist | 2 | 2 | 2 | 2 | Correct advisory and fixed version (1.2.6) |
+| | **Average** | **2.00** | **1.63** | **1.50** | **2.00** | |
+
+Pattern: with one finding per file the model writes specific, code-aware text (items 5–8). With
+four findings in one file (items 1–4) it shortens every explanation to a generic sentence.
 
 ## 4. End-to-end demo cases
 
@@ -135,9 +153,46 @@ connection test messages and API-key masking; hosted-mode URL lock; HTML escapin
   rejected findings become false-positive data. The Monitoring tab shows decision counts.
 - Patch drafts are never applied; secrets are masked on both sides of the diff.
 
-## 8. Still to do
+## 8. Real model: `qwen2.5:7b` on a local GPU
 
-1. Run the agent with a real model (Ollama `qwen2.5-coder:7b` and Groq), record detection
-   (expected unchanged), dropped-finding counts, latency, and the manual rubric scores above.
-2. Extend the held-out set before touching the rules; then fix the five errors in §1 and write a
+Run on 28 Nov 2026: Ollama in Docker on a laptop RTX 5050 (8 GB), model `qwen2.5:7b`, all 34
+dev and held-out inputs reviewed once each, then the 10 demo cases. Console output:
+[`results/week8_ollama.txt`](results/week8_ollama.txt). The full data with every finding is in
+`results/week8_ollama.json`, which stays local (result JSON files are gitignored, like `week6.json`).
+
+| Measure | Mock (§1, §4) | `qwen2.5:7b` |
+|---------|---------------|--------------|
+| Detection, development set | P = R = F1 = 1.00 | P = R = F1 = 1.00 |
+| Detection, held-out set | P = R = F1 = 0.77 | P = R = F1 = 0.77 (same five errors) |
+| Findings explained by the model | n/a (templates) | 19 of 33 (58 %); 14 restored from templates |
+| Model findings dropped by the grounding guard | 0 | 10 (no matching tool evidence) |
+| Automated rubric, all five checks | 100 % | 88 % |
+| Demo cases | 10 / 10 | 9 / 10 |
+| Time per review (median / 95th pct / max) | 5–6 s | 10.8 s / 22.7 s / 139 s (one timeout) |
+
+What this shows:
+
+- **Detection is unchanged with a real model**, as designed: the grounding guard dropped 10 model
+  findings that no tool backed (hallucinations or wrong lines) and restored every tool hit the
+  model skipped. The model can't add or hide a finding.
+- **The model's weak point is the output format, not the content.** 8 of 34 reviews carry a note:
+  6 final answers weren't valid JSON (4 of them on clean files, where the answer is "no
+  findings"; in one of the 6 the model also never called the scanner, so the agent ran it
+  automatically), one review hit the 8-step limit, and one model call took longer than the 120 s
+  timeout. Each case is reported in the review's notes and falls back to tool findings with
+  template text, so no result is lost.
+- **The one failed demo case** is `fixed-code`: the finding count was correct (0), but the case
+  also requires no notes, and the model's reply to "nothing found" wasn't valid JSON.
+- **Rubric failures** (4 of 33): two dependency titles over 120 characters, and two fixes that
+  were too short to count as actionable.
+- **Explanation quality** (manual scores in §3): clear and safe throughout; specific and
+  code-aware when a file has one issue, generic when it has several.
+
+## 9. Still to do
+
+1. Run the same evaluation with a hosted model (Groq) for comparison, and have a second team member
+   score the manual rubric independently.
+2. Tighten the model's output format (e.g. Ollama's JSON mode for the final answer) and re-measure
+   the template fallback rate.
+3. Extend the held-out set before touching the rules; then fix the five errors in §1 and write a
    *new* held-out set to measure the fix.

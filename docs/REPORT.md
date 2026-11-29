@@ -1,7 +1,8 @@
 # Secure Code Review Agent: final report
 
 Applied AI Agents for Cybersecurity Operations, Fall 2026, Laurentian University. Brief 9B.
-Author: om (solo project).
+Group 9B: Om Hirapara, Punit Patel, Zalak Patel, Patricia Kirabo Nakalembe, Felix Ozoya Musa.
+Supervisor: Dr. Farhad Abbasi Amiri.
 
 ## 1. Problem
 
@@ -81,6 +82,10 @@ Full numbers and caveats: [`eval/EVALUATION.md`](../eval/EVALUATION.md). Summary
 | End-to-end demo cases                                                  | 10 / 10                              |
 | Safety checks                                                          | 7 / 7                                |
 | Automated explanation rubric                                           | every finding passes all five checks |
+| Real model (`qwen2.5:7b`, local GPU): detection                        | unchanged: dev 1.00, held-out 0.77   |
+| Real model: findings explained by the model / demo cases               | 19 of 33 (58 %) / 9 of 10            |
+| Real model: automated rubric / manual rubric (0–2)                     | 88 % / clear 2.0, evidence 1.6, actionable 1.5, safe 2.0 |
+| Real model: time per review (median / 95th percentile)                 | 10.8 s / 22.7 s                      |
 
 The development-set score only shows the pipeline is wired correctly: the rules and the samples
 were written together. The held-out set, written after the rules were frozen, is the honest
@@ -90,8 +95,12 @@ a vulnerable package skipped, a constant named `TOKEN_HEADER` mistaken for a sec
 written to `innerHTML` flagged as XSS. They were deliberately not fixed against the held-out data.
 
 The agent scores the same as the tools alone, as designed: the model adds explanations, not
-detections. Agent numbers above use the mock provider. A run with a real model and the manual
-rubric (`eval/RUBRIC.md`) is the remaining evaluation step.
+detections. This holds with a real model too. With `qwen2.5:7b` running locally on an 8 GB laptop
+GPU, detection was identical on both sets; the grounding guard dropped 10 model findings that no
+tool backed and restored every tool hit the model skipped. The model wrote 58 % of the
+explanations; the rest fell back to templates, mostly because its final answer wasn't valid JSON.
+Its explanations are clear and safe, and specific when a file has one issue but generic when it has
+several (manual rubric in [`eval/EVALUATION.md`](../eval/EVALUATION.md) §3 and §8).
 
 ## 6. Safety
 
@@ -118,7 +127,9 @@ latency percentiles, tool failures, findings by class, reviewer decisions and re
   network access for current advisories (the bundled snapshot covers four packages).
 - **Speed.** Semgrep takes about 5 s to start on Windows (2 s on Linux); local models without a
   GPU take minutes per review.
-- **Real-model evaluation** not yet recorded; the mock provider's explanations are templates.
+- **Small local models are unreliable at the output format.** With `qwen2.5:7b`, 42 % of findings
+  fell back to template text (invalid JSON, a step limit, one timeout), and explanations get
+  generic when a file has several issues. Only one model was evaluated, scored by one reviewer.
 - **Patch drafts** cover the sample patterns; others fall back to written guidance.
 
 ## 9. Future work
@@ -139,7 +150,9 @@ tune rules on a separate split; a GitHub App that posts approved comments to the
 
 ## 11. Contributions
 
-Solo project: all planning, data, rules, agent, UI, evaluation, deployment and documentation by om.
+Group 9B: Om Hirapara (0489852), Punit Patel (0490595), Zalak Patel (0490401), Patricia Kirabo
+Nakalembe (0477572), Felix Ozoya Musa (0477844). Supervisor: Dr. Farhad Abbasi Amiri.
+
 The brief's five roles (data, AI/RAG, agent, app, evaluation) map to `data/`, `src/scra/tools/` +
 `data/kb/`, `src/scra/agent.py` + `llm.py`, `src/scra/app.py`, and `eval/` respectively.
 

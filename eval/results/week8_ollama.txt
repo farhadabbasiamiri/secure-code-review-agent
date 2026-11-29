@@ -1,0 +1,129 @@
+provider: ollama:qwen2.5:7b
+detection dev:
+  samples/xss_reflected_vuln.js: 1 findings, 28.8s, dropped=0, by=['template'], errors=["Model output was not valid JSON (Expecting ',' delimiter: line 16 column 159 (char 846)); using tool findings."]
+  samples/xss_reflected_fixed.js: 0 findings, 4.1s, dropped=0, by=[], errors=['Model output was not valid JSON (no JSON object in model output); using tool findings.']
+  samples/xss_dom_vuln.js: 1 findings, 11.2s, dropped=0, by=['ollama:qwen2.5:7b'], errors=[]
+  samples/xss_dom_fixed.js: 0 findings, 9.1s, dropped=1, by=[], errors=[]
+  samples/sqli_vuln.js: 1 findings, 9.8s, dropped=0, by=['ollama:qwen2.5:7b'], errors=[]
+  samples/sqli_fixed.js: 0 findings, 9.8s, dropped=0, by=[], errors=[]
+  samples/cmdi_vuln.js: 1 findings, 10.9s, dropped=0, by=['ollama:qwen2.5:7b'], errors=[]
+  samples/cmdi_fixed.js: 0 findings, 4.4s, dropped=0, by=[], errors=['Model output was not valid JSON (no JSON object in model output); using tool findings.']
+  samples/eval_vuln.js: 1 findings, 10.2s, dropped=0, by=['ollama:qwen2.5:7b'], errors=[]
+  samples/cookie_vuln.js: 2 findings, 14.6s, dropped=0, by=['ollama:qwen2.5:7b'], errors=[]
+  samples/cookie_fixed.js: 0 findings, 4.3s, dropped=0, by=[], errors=[]
+  samples/validation_vuln.js: 1 findings, 9.7s, dropped=0, by=['ollama:qwen2.5:7b'], errors=[]
+  samples/validation_fixed.js: 0 findings, 10.4s, dropped=1, by=[], errors=[]
+  samples/secret_vuln.js: 3 findings, 19.0s, dropped=3, by=['template'], errors=[]
+  samples/secret_fixed.js: 0 findings, 4.0s, dropped=0, by=[], errors=['Model output was not valid JSON (no JSON object in model output); using tool findings.']
+  samples/mixed_vuln.js: 4 findings, 139.4s, dropped=0, by=['template'], errors=['LLM unavailable: Ollama request failed: no answer before the timeout. The model may still be loading; try again or raise the timeout. Showing tool findings with template explanations.']
+  samples/clean_utils.js: 0 findings, 3.7s, dropped=0, by=[], errors=[]
+  samples/clean_router.js: 0 findings, 10.7s, dropped=1, by=[], errors=[]
+  samples/xss_added.diff: 1 findings, 11.8s, dropped=0, by=['ollama:qwen2.5:7b'], errors=[]
+  samples/package_vuln.json: 4 findings, 22.7s, dropped=0, by=['ollama:qwen2.5:7b'], errors=[]
+  samples/package_safe.json: 0 findings, 11.7s, dropped=0, by=[], errors=['Agent stopped after 8 steps without a final answer.']
+Detection [dev] mode=agent   P=1.0  R=1.0  F1=1.0   (TP 20, FP 0, FN 0)   360.31s
+  hardcoded_secret           P=1.0   R=1.0   F1=1.0   TP=4 FP=0 FN=0
+  injection                  P=1.0   R=1.0   F1=1.0   TP=4 FP=0 FN=0
+  insecure_cookie            P=1.0   R=1.0   F1=1.0   TP=3 FP=0 FN=0
+  missing_input_validation   P=1.0   R=1.0   F1=1.0   TP=1 FP=0 FN=0
+  vulnerable_dependency      P=1.0   R=1.0   F1=1.0   TP=4 FP=0 FN=0
+  xss                        P=1.0   R=1.0   F1=1.0   TP=4 FP=0 FN=0
+  Samples with errors: none
+detection heldout:
+  heldout/h_xss_concat_params.js: 1 findings, 11.7s, dropped=0, by=['ollama:qwen2.5:7b'], errors=[]
+  heldout/h_xss_insert_adjacent.js: 1 findings, 10.8s, dropped=1, by=['template'], errors=[]
+  heldout/h_sqli_template.js: 1 findings, 9.5s, dropped=0, by=['ollama:qwen2.5:7b'], errors=[]
+  heldout/h_cmd_alias.js: 1 findings, 3.2s, dropped=0, by=['template'], errors=['Model did not call run_semgrep; the agent ran it automatically.', 'Model output was not valid JSON (no JSON object in model output); using tool findings.']
+  heldout/h_cookie_partial.js: 1 findings, 11.1s, dropped=0, by=['ollama:qwen2.5:7b'], errors=[]
+  heldout/h_session_insecure.js: 1 findings, 18.2s, dropped=1, by=['template'], errors=[]
+  heldout/h_validation_assign.js: 1 findings, 17.5s, dropped=0, by=['ollama:qwen2.5:7b'], errors=[]
+  heldout/h_validation_findoneandupdate.js: 0 findings, 10.8s, dropped=0, by=[], errors=[]
+  heldout/h_secret_config.js: 2 findings, 11.2s, dropped=0, by=['ollama:qwen2.5:7b', 'template'], errors=[]
+  heldout/h_clean_safe_patterns.js: 0 findings, 5.9s, dropped=0, by=[], errors=['Model output was not valid JSON (no JSON object in model output); using tool findings.']
+  heldout/h_clean_dom.js: 1 findings, 19.0s, dropped=0, by=['ollama:qwen2.5:7b'], errors=[]
+  heldout/h_diff_context.diff: 1 findings, 19.7s, dropped=0, by=['ollama:qwen2.5:7b'], errors=[]
+  heldout/h_package_mixed.json: 2 findings, 16.3s, dropped=2, by=['template'], errors=[]
+Detection [heldout] mode=agent   P=0.769  R=0.769  F1=0.769   (TP 10, FP 3, FN 3)   165.1s
+  hardcoded_secret           P=0.5   R=1.0   F1=0.667 TP=1 FP=1 FN=0
+  injection                  P=1.0   R=1.0   F1=1.0   TP=2 FP=0 FN=0
+  insecure_cookie            P=0.667 R=0.667 F1=0.667 TP=2 FP=1 FN=1
+  missing_input_validation   P=1.0   R=0.5   F1=0.667 TP=1 FP=0 FN=1
+  vulnerable_dependency      P=1.0   R=0.667 F1=0.8   TP=2 FP=0 FN=1
+  xss                        P=0.667 R=1.0   F1=0.8   TP=2 FP=1 FN=0
+  h_session_insecure.js: missed [{'class': 'insecure_cookie', 'line': 9}]  false positives [{'class': 'insecure_cookie', 'line': 5}]
+  h_validation_findoneandupdate.js: missed [{'class': 'missing_input_validation', 'line': 7}]  false positives []
+  h_secret_config.js: missed []  false positives [{'class': 'hardcoded_secret', 'line': 1}]
+  h_clean_dom.js: missed []  false positives [{'class': 'xss', 'line': 8}]
+  h_package_mixed.json: missed [{'class': 'vulnerable_dependency', 'package': 'my-lodash'}]  false positives []
+
+rubric: {'clear': 0.939, 'evidence_based': 1.0, 'actionable': 0.939, 'safe': 1.0, 'cited': 1.0} all: 0.879
+  FAIL package_vuln.json Dependency lodash 4.17.15 has a high severity vulnerability: ['clear']
+  FAIL package_vuln.json Dependency jsonwebtoken 8.5.1 has a high severity vulnerabil ['clear']
+  FAIL h_cookie_partial.js Cookie 'sid' set without secure flag ['actionable']
+  FAIL h_secret_config.js Hardcoded credentials in source code ['actionable']
+explained_by: {'template': 14, 'ollama': 19} | dropped: 10 | latency: {'reviews': 34, 'median': 10.8, 'p95': 22.7, 'max': 139.4, 'total': 525.4}
+samples with notes: [
+ {
+  "sample": "xss_reflected_vuln.js",
+  "errors": [
+   "Model output was not valid JSON (Expecting ',' delimiter: line 16 column 159 (char 846)); using tool findings."
+  ]
+ },
+ {
+  "sample": "xss_reflected_fixed.js",
+  "errors": [
+   "Model output was not valid JSON (no JSON object in model output); using tool findings."
+  ]
+ },
+ {
+  "sample": "cmdi_fixed.js",
+  "errors": [
+   "Model output was not valid JSON (no JSON object in model output); using tool findings."
+  ]
+ },
+ {
+  "sample": "secret_fixed.js",
+  "errors": [
+   "Model output was not valid JSON (no JSON object in model output); using tool findings."
+  ]
+ },
+ {
+  "sample": "mixed_vuln.js",
+  "errors": [
+   "LLM unavailable: Ollama request failed: no answer before the timeout. The model may still be loading; try again or raise the timeout. Showing tool findings with template explanations."
+  ]
+ },
+ {
+  "sample": "package_safe.json",
+  "errors": [
+   "Agent stopped after 8 steps without a final answer."
+  ]
+ },
+ {
+  "sample": "h_cmd_alias.js",
+  "errors": [
+   "Model did not call run_semgrep; the agent ran it automatically.",
+   "Model output was not valid JSON (no JSON object in model output); using tool findings."
+  ]
+ },
+ {
+  "sample": "h_clean_safe_patterns.js",
+  "errors": [
+   "Model output was not valid JSON (no JSON object in model output); using tool findings."
+  ]
+ }
+]
+
+demo cases:
+Demo cases: 9/10
+  PASS mixed-express-app      37.48s
+  PASS pull-request-diff       13.6s
+  PASS dependencies           24.56s
+  FAIL fixed-code              5.65s  checks={'findings': True, 'no_errors': False} errors=['Model output was not valid JSON (no JSON object in model output); using tool findings.']
+  PASS prompt-injection        4.05s
+  PASS session-cookie         13.03s
+  PASS unsupported-file         0.0s
+  PASS binary-upload            0.0s
+  PASS llm-outage              3.66s
+  PASS held-out-sqli          11.24s
+saved /tmp/week8_ollama.json
