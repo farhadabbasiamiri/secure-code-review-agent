@@ -32,7 +32,7 @@ def test_key_falls_back_to_preset_env(monkeypatch):
 
 
 def test_check_provider_happy_path(monkeypatch):
-    monkeypatch.setattr(llm.requests, "get", lambda *a, **k: FakeResp({"models": [{"name": "qwen2.5-coder:7b"}]}))
+    monkeypatch.setattr(llm.requests, "get", lambda *a, **k: FakeResp({"models": [{"name": "qwen2.5:7b"}]}))
     monkeypatch.setattr(llm.requests, "post", lambda *a, **k: FakeResp(
         {"message": {"content": "", "tool_calls": [{"function": {"name": "ping", "arguments": {}}}]}}))
     steps = llm.check_provider(llm.OllamaProvider())

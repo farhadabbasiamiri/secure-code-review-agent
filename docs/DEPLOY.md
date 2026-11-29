@@ -49,7 +49,7 @@ To run Ollama in a container instead:
 
 ```bash
 docker compose --profile ollama up --build
-docker compose exec ollama ollama pull qwen2.5-coder:7b
+docker compose exec ollama ollama pull qwen2.5:7b
 ```
 
 then set **Server URL** to `http://ollama:11434` on the LLM settings tab (or put

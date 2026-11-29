@@ -1,6 +1,6 @@
 # docker compose up --build                       app only; reaches an Ollama running on your computer
 # docker compose --profile ollama up --build      app + an Ollama container
-#   then once: docker compose exec ollama ollama pull qwen2.5-coder:7b
+#   then once: docker compose exec ollama ollama pull qwen2.5:7b
 #   and in the app's LLM settings use Server URL http://ollama:11434
 services:
   app:

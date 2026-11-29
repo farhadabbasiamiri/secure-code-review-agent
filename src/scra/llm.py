@@ -71,7 +71,7 @@ class Provider:
 class OllamaProvider(Provider):
     def __init__(self, url: str | None = None, model: str | None = None, timeout: int | None = None):
         self.url = (url or os.getenv("SCRA_OLLAMA_URL", "http://localhost:11434")).rstrip("/")
-        self.model = model or os.getenv("SCRA_OLLAMA_MODEL", "qwen2.5-coder:7b")
+        self.model = model or os.getenv("SCRA_OLLAMA_MODEL", "qwen2.5:7b")
         self.timeout = timeout or LLM_TIMEOUT_S
         self.name = f"ollama:{self.model}"
 
@@ -245,7 +245,7 @@ PRESETS: dict[str, dict] = {
     "mock": {"label": "Mock (offline, no model)", "kind": "mock", "base_url": "", "model": "",
              "needs_key": False, "local": True},
     "ollama": {"label": "Ollama (local, free)", "kind": "ollama", "base_url": "http://localhost:11434",
-               "model": "qwen2.5-coder:7b", "needs_key": False, "local": True},
+               "model": "qwen2.5:7b", "needs_key": False, "local": True},
     "lmstudio": {"label": "LM Studio (local, free)", "kind": "openai", "base_url": "http://localhost:1234/v1",
                  "model": "qwen2.5-coder-7b-instruct", "needs_key": False, "local": True},
     "groq": {"label": "Groq (free tier, API key)", "kind": "openai", "base_url": "https://api.groq.com/openai/v1",

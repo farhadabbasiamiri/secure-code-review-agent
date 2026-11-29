@@ -51,16 +51,21 @@ provider", so nobody mistakes it for model output.
 
    | Model | Download | Notes |
    |-------|----------|-------|
-   | `qwen2.5-coder:7b` | ~4.7 GB | Best explanations of the small models; slow without a GPU |
+   | `qwen2.5:7b` | ~4.7 GB | Best explanations of the small models; about 20 s per review on an 8 GB GPU, slow without one |
    | `llama3.2:3b` | ~2.0 GB | Roughly twice as fast; explanations are plainer |
    | `qwen2.5:3b` | ~1.9 GB | Similar to llama3.2:3b |
 
    ```powershell
-   ollama pull qwen2.5-coder:7b
+   ollama pull qwen2.5:7b
    ollama list                      # shows what is installed
    ```
    With 16 GB of RAM any of these fits. Ollama runs them on the CPU when there is no supported
    GPU (integrated Intel graphics is not used), so a 7B model takes a while per answer.
+
+   **Don't use `qwen2.5-coder:7b`.** It looks like the obvious choice for code, but under Ollama
+   it writes tool calls as plain text instead of calling the tools, and its final JSON is often
+   malformed. **Test connection** fails at the tool-calling step, and every explanation falls back
+   to the templates. The general `qwen2.5:7b` passes all three checks.
 3. **Connect.** In the app, open **LLM settings**, choose *Ollama (local, free)*, select
    **Fetch models**, pick the model, then **Test connection**. You should see three ticks:
    server reachable, model present, tool calling works.
@@ -75,7 +80,7 @@ To make Ollama the default (CLI too), put this in `.env`:
 
 ```
 SCRA_LLM=ollama
-SCRA_OLLAMA_MODEL=qwen2.5-coder:7b
+SCRA_OLLAMA_MODEL=qwen2.5:7b
 SCRA_LLM_TIMEOUT=300
 SCRA_AGENT_DEADLINE=600
 ```

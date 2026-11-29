@@ -447,7 +447,8 @@ retrieved guidance. Use it to learn the app, run tests, or demo without a networ
 
 1. Install Ollama from <https://ollama.com/download> (Windows, macOS, Linux). It runs in the background.
 2. In a terminal, download a model that supports tool calling:
-   `ollama pull qwen2.5-coder:7b` (about 4.7 GB, good quality) or `ollama pull llama3.2:3b` (about 2 GB, faster on a laptop without a GPU).
+   `ollama pull qwen2.5:7b` (about 4.7 GB, good quality) or `ollama pull llama3.2:3b` (about 2 GB, faster on a laptop without a GPU).
+   Avoid `qwen2.5-coder:7b`: it answers in text instead of calling the tools.
 3. Select **Fetch models**, pick the model, then **Test connection**.
 
 If the test says nothing is answering, start Ollama from the Start menu (or run `ollama serve`).
